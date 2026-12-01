@@ -14,22 +14,25 @@ env:
   AWS_REGION : "eu-west-1"
 
 jobs:
+  # Upload test images to the Scaleway bucket it.bz.noi.maps.images.test (project Digital,
+  # noi-techpark/infrastructure: terraform/scaleway/digital/s3-websites), served at
+  # http://it.bz.noi.maps.images.test.s3-website.fr-par.scw.cloud behind the AWS Caddy
+  # proxy-test (images.maps.noi.opendatahub.testingmachine.eu). The key is digital-websites-ci.
   upload-test:
     runs-on: ubuntu-22.04
     if: github.ref == 'refs/heads/main'
     concurrency: upload-test
     env:
-      AWS_S3_BUCKET_NAME : "it.bz.noi.maps.images.test"
+      SCW_S3_BUCKET_NAME: "it.bz.noi.maps.images.test"
     steps:
       - uses: actions/checkout@v2
 
-      - name: Sync to S3 bucket
-        uses: noi-techpark/github-actions/aws-s3-bucket-sync@v2
+      - name: Sync to Scaleway bucket
+        uses: noi-techpark/github-actions/scw-s3-bucket-sync@v3
         with:
-          access-key-id: ${{ secrets.AWS_S3_ACCESS_KEY_ID }}
-          secret-access-key: ${{ secrets.AWS_S3_SECRET_ACCESS_KEY }}
-          region: ${{ env.AWS_REGION }}
-          s3-bucket-name: ${{ env.AWS_S3_BUCKET_NAME }}
+          scw-access-key: ${{ secrets.SCW_S3_ACCESS_KEY_ID }}
+          scw-secret-key: ${{ secrets.SCW_S3_SECRET_ACCESS_KEY }}
+          s3-bucket-name: ${{ env.SCW_S3_BUCKET_NAME }}
           folder: ./resources
 
 
